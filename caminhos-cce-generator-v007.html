@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Caminhos - Gerador de CC-e</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Cores extraídas/baseadas no Logo */
+        --primary-color: #005c28; /* Verde Escuro (Caminhos) */
+        --primary-hover: #00451e;
+        --secondary-color: #5cb85c; /* Verde Claro (Sistemas) */
+        --bg-color: #f4f9f5;
+        --card-bg: #ffffff;
+        --text-main: #1f2937;
+        --text-light: #6b7280;
+        --border-radius: 12px;
+        --shadow: 0 10px 40px -10px rgba(0, 92, 40, 0.15);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-color);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        color: var(--text-main);
+      }
+
+      .container {
+        background: var(--card-bg);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 48px;
+        max-width: 680px;
+        width: 100%;
+        max-height: 95vh;
+        overflow-y: auto;
+        position: relative;
+        border: 1px solid rgba(0, 92, 40, 0.05);
+      }
+
+      /* Scrollbar moderna */
+      .container::-webkit-scrollbar {
+        width: 6px;
+      }
+      .container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .container::-webkit-scrollbar-thumb {
+        background: #ddd;
+        border-radius: 10px;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .logo {
+        height: 70px; /* Ajuste conforme necessário */
+        width: auto;
+        object-fit: contain;
+        margin-bottom: 16px;
+      }
+
+      .header h1 {
+        color: var(--primary-color);
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      .header p {
+        color: var(--secondary-color);
+        font-weight: 500;
+        font-size: 14px;
+        margin-top: 4px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Upload Area */
+      .upload-area {
+        border: 2px dashed #cbd5e1;
+        border-radius: var(--border-radius);
+        padding: 40px 20px;
+        text-align: center;
+        background: #f8fafc;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .upload-area:hover {
+        border-color: var(--secondary-color);
+        background: #f0fdf4;
+        transform: translateY(-2px);
+      }
+
+      .upload-area.dragover {
+        border-color: var(--primary-color);
+        background: #dcfce7;
+      }
+
+      .upload-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+        color: var(--secondary-color);
+        background: white;
+        width: 80px;
+        height: 80px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .upload-text {
+        color: var(--text-main);
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .upload-hint {
+        color: var(--text-light);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+
+      /* File Info Card */
+      .file-info {
+        background: white;
+        border-left: 4px solid var(--primary-color);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+        display: none; /* JS controla isso */
+        align-items: center;
+        gap: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        animation: fadeIn 0.4s ease;
+      }
+
+      .file-info.show {
+        display: flex;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .file-icon-check {
+        background: var(--primary-color);
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+
+      /* Form Section */
+      .form-section {
+        display: none; /* JS controla isso */
+        animation: fadeIn 0.5s ease;
+      }
+      .form-section.show {
+        display: block;
+      }
+
+      .section-divider {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .form-title {
+        color: var(--primary-color);
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .btn-import {
+        background: white;
+        color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn-import:hover {
+        background: var(--primary-color);
+        color: white;
+      }
+
+      .form-group label {
+        display: block;
+        color: var(--text-main);
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .label-hint {
+        color: var(--text-light);
+        font-weight: 400;
+        font-size: 12px;
+      }
+
+      .form-group textarea {
+        width: 100%;
+        padding: 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: var(--border-radius);
+        font-size: 14px;
+        font-family: "Inter", sans-serif;
+        min-height: 150px;
+        background: #f9fafb;
+        color: #333;
+        transition:
+          border 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .form-group textarea:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(92, 184, 92, 0.2);
+      }
+
+      /* Generate Button */
+      .btn-generate {
+        width: 100%;
+        padding: 18px;
+        border: none;
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: linear-gradient(
+          135deg,
+          var(--primary-color) 0%,
+          #007a33 100%
+        );
+        color: white;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 4px 15px rgba(0, 92, 40, 0.3);
+        margin-top: 20px;
+      }
+
+      .btn-generate.show {
+        display: flex;
+      }
+
+      .btn-generate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 92, 40, 0.4);
+        background: linear-gradient(
+          135deg,
+          #00451e 0%,
+          var(--primary-color) 100%
+        );
+      }
+
+      /* Toast notification */
+      .toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        padding: 16px 24px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        z-index: 9999;
+        font-weight: 500;
+        background: white;
+        border-left: 5px solid #333;
+        transform: translateX(120%);
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .toast.show {
+        transform: translateX(0);
+      }
+      .toast.success {
+        border-color: var(--secondary-color);
+      }
+      .toast.error {
+        border-color: #ef4444;
+      }
+
+      /* Responsive */
+      @media (max-width: 600px) {
+        .container {
+          padding: 24px;
+        }
+        .upload-icon {
+          width: 60px;
+          height: 60px;
+          font-size: 30px;
+        }
+      }
+	  
+	  #titulocaminhos {
+		margin: 0;
+		padding: 0;
+		font-size: 25pt;
+	  }
+	  
+	  #textometodo {
+		margin: 0;
+		padding-bottom: 10px;
+	  }
+	
+    </style>
+  </head>
+  <body>
+    <canvas id="barcodeCanvas" style="display: none"></canvas>
+    <input type="file" id="fileInput" accept=".xml" style="display: none" />
+    <input
+      type="file"
+      id="emitenteFileInput"
+      accept=".txt"
+      style="display: none"
+    />
+
+    <div class="container">
+      <div class="header">
+        <div class="header-text" id="resolva">
+          <h1 id="titulocaminhos">CAMINHOS</h1>
+          <p id="textometodo">Sistemas e Métodos</p>
+          <h1>Gerador de CC-e</h1>
+        </div>
+      </div>
+
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">Selecione o arquivo XML</div>
+        <div class="upload-hint">
+          Clique aqui ou arraste o arquivo para começar
+        </div>
+      </div>
+
+      <div class="file-info" id="fileInfo">
+        <div class="file-icon-check">✓</div>
+        <div class="file-details">
+          <div
+            class="file-name"
+            id="fileName"
+            style="font-weight: 600; color: #333"
+          ></div>
+          <div
+            class="file-size"
+            id="fileSize"
+            style="font-size: 12px; color: #666"
+          ></div>
+        </div>
+      </div>
+
+      <div class="form-section" id="formSection">
+        <div class="section-divider">
+          <span class="form-title">Dados do Emitente</span>
+          <button class="btn-import" id="btnImport">Importar .txt</button>
+        </div>
+
+        <div class="form-group">
+          <label>
+            Preencha os dados da empresa
+            <span class="label-hint" style="display: block; margin-top: 2px">
+              (1 dado por linha: Razão Social, CNPJ, Endereço, Telefone)
+            </span>
+          </label>
+          <textarea
+            id="emitenteDados"
+            placeholder="Exemplo:
+Caminhos Sistemas LTDA
+00.000.000/0001-99
+Av. Brasil, 1000 - Centro
+(11) 99999-9999"
+          ></textarea>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="generateBtn">
+        <span>📄 Baixar PDF da Carta de Correção</span>
+      </button>
+    </div>
+
+    <div class="toast" id="toast">
+      <span id="toastIcon" style="font-size: 20px"></span>
+      <span id="toastMessage"></span>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+    <script>
+      // Elementos
+      const uploadArea = document.getElementById("uploadArea");
+      const fileInput = document.getElementById("fileInput");
+      const emitenteFileInput = document.getElementById("emitenteFileInput");
+      const btnImport = document.getElementById("btnImport");
+      const fileInfo = document.getElementById("fileInfo");
+      const fileName = document.getElementById("fileName");
+      const fileSize = document.getElementById("fileSize");
+      const formSection = document.getElementById("formSection");
+      const generateBtn = document.getElementById("generateBtn");
+      const emitenteDados = document.getElementById("emitenteDados");
+      const toast = document.getElementById("toast");
+
+      let xmlData = null;
+      let originalFileName = "cce_documento";
+
+      // --- Funções de UI (Toast) ---
+      function showToast(message, type = "success") {
+        toast.className = `toast show ${type}`;
+        document.getElementById("toastIcon").textContent =
+          type === "success" ? "✓" : "!";
+        document.getElementById("toastMessage").textContent = message;
+        setTimeout(() => toast.classList.remove("show"), 4000);
+      }
+
+      // --- Função para resetar input de arquivo (limpar cache) ---
+      function resetFileInput(inputElement) {
+        inputElement.value = '';
+        inputElement.type = 'text';
+        inputElement.type = 'file';
+      }
+      
+      // --- Função para resetar completamente a página ---
+      function resetPage() {
+        // Limpa os dados do XML
+        xmlData = null;
+        originalFileName = "cce_documento";
+        
+        // Reseta os inputs de arquivo
+        resetFileInput(fileInput);
+        resetFileInput(emitenteFileInput);
+        
+        // Limpa o textarea
+        emitenteDados.value = '';
+        
+        // Esconde elementos
+        fileInfo.classList.remove('show');
+        formSection.classList.remove('show');
+        generateBtn.classList.remove('show');
+        
+        // Limpa informações do arquivo
+        fileName.textContent = '';
+        fileSize.textContent = '';
+      }
+
+      // --- Event Listeners de Upload ---
+      uploadArea.addEventListener("click", () => fileInput.click());
+
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.classList.add("dragover");
+      });
+
+      uploadArea.addEventListener("dragleave", () =>
+        uploadArea.classList.remove("dragover"),
+      );
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove("dragover");
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+      });
+
+      // --- Importar Texto ---
+      btnImport.addEventListener("click", () => emitenteFileInput.click());
+
+      emitenteFileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            emitenteDados.value = ev.target.result;
+            showToast("Dados importados com sucesso!");
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      // --- Processamento do XML ---
+      function handleFile(file) {
+        if (!file || !file.name.toLowerCase().endsWith(".xml")) {
+          showToast("Apenas arquivos .XML são aceitos.", "error");
+          return;
+        }
+
+        originalFileName = file.name.replace(/\.[^/.]+$/, "");
+        fileName.textContent = file.name;
+        fileSize.textContent = (file.size / 1024).toFixed(1) + " KB";
+        fileInfo.classList.add("show");
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(e.target.result, "text/xml");
+
+            // Verificação básica se é uma CC-e
+            if (
+              !xml.querySelector("procEventoNFe") &&
+              !xml.querySelector("infEvento")
+            ) {
+              // Tenta ler mesmo assim, mas avisa
+              console.warn(
+                "Estrutura procEventoNFe não encontrada, tentando ler genérico.",
+              );
+            }
+
+            xmlData = extractDataFromXML(xml);
+            formSection.classList.add("show");
+            generateBtn.classList.add("show");
+            showToast("XML lido com sucesso!");
+          } catch (err) {
+            showToast("Erro ao ler XML: " + err.message, "error");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function extractDataFromXML(xml) {
+        const get = (tag) =>
+          xml.getElementsByTagName(tag)[0]?.textContent || "";
+        const attr = (tag, att) =>
+          xml.getElementsByTagName(tag)[0]?.getAttribute(att) || "";
+
+        const chave = get("chNFe");
+
+        // Data formatada
+        const rawDate = get("dhEvento") || get("dhRegEvento");
+        const dataFormatada = rawDate
+          ? new Date(rawDate).toLocaleString("pt-BR")
+          : "--/--/----";
+
+        return {
+          idEvento: attr("infEvento", "Id").replace("ID", "") || "",
+          chaveAcesso: chave,
+          dhEvento: dataFormatada,
+          nProt: get("nProt"),
+          dhRegEvento: dataFormatada, // Usando a mesma caso falte uma
+          xCorrecao: get("xCorrecao"),
+          xCondUso: get("xCondUso"),
+          // Extraindo Série e Número da chave (posições padrão da NFe)
+          serie: chave ? parseInt(chave.substring(22, 25)) : "",
+          numeroNF: chave ? parseInt(chave.substring(25, 34)) : "",
+        };
+      }
+
+      // --- Geração do PDF ---
+      generateBtn.addEventListener("click", async () => {
+        const texto = emitenteDados.value.trim();
+        const linhas = texto
+          .split("\n")
+          .map((l) => l.trim())
+          .filter((l) => l !== "");
+
+        if (linhas.length < 2) {
+          showToast(
+            "Preencha ao menos Razão Social e CNPJ do emitente.",
+            "error",
+          );
+          return;
+        }
+
+        const emitente = {
+          razaoSocial: linhas[0],
+          cnpjCpf: linhas[1],
+          endereco: linhas[2] || "",
+          telefone: linhas[3] || "",
+        };
+
+        const oldText = generateBtn.innerHTML;
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = "Processando...";
+
+        try {
+          await generatePDF(xmlData, emitente);
+          showToast("PDF salvo com sucesso!");
+          
+          // RESETA A PÁGINA APÓS GERAR O PDF
+          setTimeout(() => {
+            resetPage();
+          }, 1500); // Aguarda 1.5s para o usuário ver a mensagem de sucesso
+          
+        } catch (error) {
+          console.error(error);
+          showToast("Erro na geração do PDF.", "error");
+        } finally {
+          generateBtn.disabled = false;
+          generateBtn.innerHTML = oldText;
+        }
+      });
+
+      function generateBarcode(val) {
+        return new Promise((res) => {
+          const cvs = document.getElementById("barcodeCanvas");
+          JsBarcode(cvs, val, {
+            format: "CODE128",
+            width: 2,
+            height: 50,
+            displayValue: false,
+          });
+          res(cvs.toDataURL("image/png"));
+        });
+      }
+
+      async function generatePDF(data, emitente) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+        const margin = 15;
+        const pageWidth = 210;
+        const pageHeight = 297;
+        const contentWidth = pageWidth - margin * 2;
+        let yPos = margin;
+
+        const addText = (
+          text,
+          x,
+          y,
+          size = 10,
+          style = "normal",
+          align = "left",
+          color = [0, 0, 0],
+        ) => {
+          doc.setFont("helvetica", style);
+          doc.setFontSize(size);
+          doc.setTextColor(...color);
+          doc.text(String(text), x, y, { align });
+          doc.setTextColor(0, 0, 0);
+        };
+
+        // 1. TÍTULO PRINCIPAL
+        doc.setFillColor(240, 240, 240);
+        doc.rect(margin, yPos, contentWidth, 15, "F");
+        addText(
+          "REPRESENTAÇÃO GRÁFICA DE CC-e",
+          pageWidth / 2,
+          yPos + 7,
+          14,
+          "bold",
+          "center",
+        );
+        addText(
+          "(Carta de Correção Eletrônica)",
+          pageWidth / 2,
+          yPos + 12,
+          10,
+          "normal",
+          "center",
+        );
+        yPos += 20;
+
+        // 2. IDENTIFICAÇÃO DO EMITENTE
+        doc.setFillColor(245, 245, 245);
+        doc.rect(margin, yPos, contentWidth, 7, "F");
+        addText("IDENTIFICAÇÃO DO EMITENTE", margin + 2, yPos + 5, 10, "bold");
+        yPos += 8;
+        doc.setDrawColor(200, 200, 200);
+        doc.rect(margin, yPos, contentWidth, 30); // Aumentei um pouco a altura para o telefone
+        addText(
+          emitente.razaoSocial.toUpperCase(),
+          margin + 2,
+          yPos + 6,
+          11,
+          "bold",
+        );
+        addText("CNPJ/CPF: " + emitente.cnpjCpf, margin + 2, yPos + 11, 9);
+
+        // Endereço e Telefone
+        addText(emitente.endereco, margin + 2, yPos + 16, 9);
+        if (emitente.telefone) {
+          addText("Tel: " + emitente.telefone, margin + 2, yPos + 21, 9);
+        }
+        yPos += 35;
+
+        // 3. DADOS DE PROTOCOLO DO EVENTO
+        doc.setFillColor(245, 245, 245);
+        doc.rect(margin, yPos, contentWidth, 7, "F");
+        addText(
+          "DADOS DE PROTOCOLO DO EVENTO",
+          margin + 2,
+          yPos + 5,
+          10,
+          "bold",
+        );
+        yPos += 8;
+        doc.rect(margin, yPos, contentWidth, 15);
+
+        addText("ID do Evento:", margin + 2, yPos + 6, 9, "bold");
+        addText(data.idEvento, margin + 28, yPos + 6, 8);
+        addText("Criado em:", margin + 2, yPos + 11, 9, "bold");
+        addText(data.dhEvento, margin + 28, yPos + 11, 8);
+
+        const colDireita = margin + 120;
+        addText("Protocolo:", colDireita, yPos + 6, 9, "bold");
+        addText(data.nProt, colDireita + 20, yPos + 6, 8);
+        addText("Registrado em:", colDireita, yPos + 11, 9, "bold");
+        addText(data.dhRegEvento, colDireita + 28, yPos + 11, 8);
+        yPos += 22;
+
+        // BLOCO NF E BARCODE
+        doc.setFillColor(240, 240, 240);
+        doc.rect(margin, yPos, contentWidth, 20, "F");
+        addText(
+          "Nota Fiscal: " + data.numeroNF,
+          margin + 5,
+          yPos + 8,
+          11,
+          "bold",
+        );
+        addText("Série: " + data.serie, margin + 5, yPos + 14, 11, "bold");
+        try {
+          const barcode = await generateBarcode(data.chaveAcesso);
+          doc.addImage(
+            barcode,
+            "PNG",
+            pageWidth - margin - 95,
+            yPos + 3,
+            90,
+            10,
+          );
+          addText(
+            data.chaveAcesso.match(/.{1,4}/g).join(" "),
+            pageWidth - margin - 5,
+            yPos + 17,
+            7,
+            "normal",
+            "right",
+          );
+        } catch (e) {}
+        yPos += 28;
+
+        /* =======================
+     TEXTO LEGAL
+  ======================= */
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "normal");
+
+        doc.text(
+          doc.splitTextToSize(
+            "De acordo com as determinações legais vigentes, comunicamos que a Nota Fiscal acima referenciada contém irregularidades, cujas correções devem ser consideradas ao efetuar os lançamentos fiscais.",
+            contentWidth,
+          ),
+          margin,
+          yPos,
+        );
+
+        yPos += 18;
+
+        /* =======================
+     CONDIÇÃO DE USO
+  ======================= */
+        doc.setFontSize(7);
+        doc.setFont("helvetica", "italic");
+
+        const condUso = doc.splitTextToSize(data.xCondUso, contentWidth);
+        doc.text(condUso, margin, yPos);
+
+        yPos += condUso.length * 3 + 10;
+
+        /* =======================
+     CORREÇÕES
+  ======================= */
+        doc.setFillColor(255, 255, 210);
+        doc.rect(margin, yPos, contentWidth, 9, "F");
+        doc.rect(margin, yPos, contentWidth, 9);
+        addText(
+          "CORREÇÕES A SEREM CONSIDERADAS",
+          margin + 3,
+          yPos + 6,
+          10,
+          "bold",
+        );
+
+        yPos += 9;
+
+        const splitCorrecao = doc.splitTextToSize(
+          data.xCorrecao,
+          contentWidth - 8,
+        );
+
+        const boxHeight = splitCorrecao.length * 5 + 10;
+        doc.rect(margin, yPos, contentWidth, boxHeight);
+
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text(splitCorrecao, margin + 4, yPos + 7);
+
+        /* =======================
+     RODAPÉ
+  ======================= */
+        doc.setFontSize(7);
+        doc.setTextColor(120, 120, 120);
+
+        doc.text(
+          "Este documento é uma representação gráfica da CC-e e não possui validade fiscal.",
+          pageWidth / 2,
+          pageHeight - 14,
+          { align: "center" },
+        );
+
+        doc.text(
+          "A CC-e deve ser mantida em arquivo XML e consultada no Portal da SEFAZ.",
+          pageWidth / 2,
+          pageHeight - 10,
+          { align: "center" },
+        );
+
+        doc.save(`${originalFileName}.pdf`);
+      }
+    </script>
+  </body>
+</html>
